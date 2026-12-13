@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="AircraftData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/AircraftData.gd" id="1_ac"]
+
+[resource]
+script = ExtResource("1_ac")
+id = "commercial_s790"
+display_name = "Boeing 787-9 Dreamliner"
+category = "Commercial Jet"
+description = "Pesawat jet komersial jarak jauh berbadan lebar dengan kecepatan jelajah dan kapasitas maksimal."
+price = 50000
+max_speed = 760.0
+min_cruise_speed = 400.0
+takeoff_speed = 185.0
+stall_speed = 125.0
+acceleration = 155.0
+deceleration = 60.0
+brake_power = 250.0
+turn_rate_deg = 48.0
+rudder_ground_turn_deg = 64.0
+climb_rate = 860.0
+max_altitude = 38000.0
+min_runway_length = 1150.0
+fuel_capacity = 600.0
+fuel_consumption_per_sec = 2.05
+engine_efficiency = 1.15
+is_jet = true
+passenger_capacity = 240
+cargo_capacity = 3200
+max_hull = 150.0
+primary_color = Color(0.98, 0.99, 1, 1)
+accent_color = Color(0.82, 0.16, 0.24, 1)
+sprite_scale = 1.28

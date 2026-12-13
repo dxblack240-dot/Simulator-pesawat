@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="AircraftData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/AircraftData.gd" id="1_ac"]
+
+[resource]
+script = ExtResource("1_ac")
+id = "cargo_c400"
+display_name = "Lockheed C-130J Hercules"
+category = "Cargo Plane"
+description = "Pesawat angkut taktis empat turboprop dengan kapasitas kargo besar dan ketahanan tinggi."
+price = 14000
+max_speed = 470.0
+min_cruise_speed = 230.0
+takeoff_speed = 150.0
+stall_speed = 110.0
+acceleration = 96.0
+deceleration = 54.0
+brake_power = 210.0
+turn_rate_deg = 52.0
+rudder_ground_turn_deg = 68.0
+climb_rate = 540.0
+max_altitude = 24000.0
+min_runway_length = 950.0
+fuel_capacity = 420.0
+fuel_consumption_per_sec = 1.45
+engine_efficiency = 1.0
+is_jet = false
+passenger_capacity = 4
+cargo_capacity = 4500
+max_hull = 160.0
+primary_color = Color(0.76, 0.8, 0.84, 1)
+accent_color = Color(0.92, 0.64, 0.12, 1)
+sprite_scale = 1.18

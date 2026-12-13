@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="AircraftData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/AircraftData.gd" id="1_ac"]
+
+[resource]
+script = ExtResource("1_ac")
+id = "passenger_h180"
+display_name = "Airbus A320neo"
+category = "Passenger Plane"
+description = "Pesawat penumpang komersial lorong tunggal dengan efisiensi bahan bakar dan stabilitas jelajah tinggi."
+price = 8000
+max_speed = 520.0
+min_cruise_speed = 260.0
+takeoff_speed = 145.0
+stall_speed = 105.0
+acceleration = 120.0
+deceleration = 50.0
+brake_power = 190.0
+turn_rate_deg = 60.0
+rudder_ground_turn_deg = 75.0
+climb_rate = 680.0
+max_altitude = 26000.0
+min_runway_length = 900.0
+fuel_capacity = 320.0
+fuel_consumption_per_sec = 1.35
+engine_efficiency = 1.05
+is_jet = true
+passenger_capacity = 80
+cargo_capacity = 1200
+max_hull = 135.0
+primary_color = Color(0.98, 0.98, 1, 1)
+accent_color = Color(0.08, 0.62, 0.56, 1)
+sprite_scale = 1.1

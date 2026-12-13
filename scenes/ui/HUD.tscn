@@ -1,0 +1,404 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/HUD.gd" id="1_hud"]
+[ext_resource type="Script" path="res://scripts/ui/VirtualJoystick.gd" id="2_joy"]
+[ext_resource type="Script" path="res://scripts/ui/ThrottleSlider.gd" id="3_thr"]
+[ext_resource type="Script" path="res://scripts/ui/Minimap.gd" id="4_map"]
+
+[node name="HUD" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("1_hud")
+
+[node name="TopLeftInfo" type="VBoxContainer" parent="."]
+layout_mode = 1
+offset_left = 18.0
+offset_top = 12.0
+offset_right = 330.0
+offset_bottom = 114.0
+mouse_filter = 2
+theme_override_constants/separation = 2
+
+[node name="MoneyLabel" type="Label" parent="TopLeftInfo"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0.1, 0.14, 0.2, 0.85)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 18
+text = "$1,500"
+
+[node name="GpsLabel" type="Label" parent="TopLeftInfo"]
+layout_mode = 2
+theme_override_colors/font_outline_color = Color(0.1, 0.14, 0.2, 0.85)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 15
+text = "GPS: Bebas"
+
+[node name="MissionLabel" type="Label" parent="TopLeftInfo"]
+layout_mode = 2
+theme_override_colors/font_outline_color = Color(0.1, 0.14, 0.2, 0.85)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 15
+text = ""
+
+[node name="FpsLabel" type="Label" parent="TopLeftInfo"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.75, 0.96, 0.82, 0.92)
+theme_override_colors/font_outline_color = Color(0.1, 0.14, 0.2, 0.85)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 13
+text = "FPS: 60"
+
+[node name="EnvLabel" type="Label" parent="TopLeftInfo"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.92, 0.72, 0.95)
+theme_override_colors/font_outline_color = Color(0.1, 0.14, 0.2, 0.85)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 13
+text = "Pagi • Kemarau"
+
+[node name="CopilotBox" type="PanelContainer" parent="."]
+modulate = Color(1, 1, 1, 0.92)
+layout_mode = 1
+offset_left = 18.0
+offset_top = 118.0
+offset_right = 310.0
+offset_bottom = 166.0
+mouse_filter = 2
+
+[node name="HBox" type="HBoxContainer" parent="CopilotBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="CopilotTex" type="TextureRect" parent="CopilotBox/HBox"]
+custom_minimum_size = Vector2(36, 36)
+layout_mode = 2
+mouse_filter = 2
+stretch_mode = 5
+
+[node name="CopilotLabel" type="Label" parent="CopilotBox/HBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.95, 0.98, 1, 1)
+theme_override_font_sizes/font_size = 12
+text = "Garuda: Siap terbang, Kapten!"
+autowrap_mode = 2
+
+[node name="TopRightBtns" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -64.0
+offset_top = 14.0
+offset_right = -14.0
+offset_bottom = 190.0
+grow_horizontal = 0
+theme_override_constants/separation = 8
+
+[node name="PauseBtn" type="Button" parent="TopRightBtns"]
+custom_minimum_size = Vector2(46, 46)
+layout_mode = 2
+text = "☰"
+
+[node name="CamBtn" type="Button" parent="TopRightBtns"]
+custom_minimum_size = Vector2(46, 46)
+layout_mode = 2
+text = "📷"
+
+[node name="MapBtn" type="Button" parent="TopRightBtns"]
+custom_minimum_size = Vector2(46, 46)
+layout_mode = 2
+text = "📍"
+
+[node name="BottomLeftPanel" type="HBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 18.0
+offset_top = -62.0
+offset_right = 460.0
+offset_bottom = -12.0
+grow_vertical = 0
+mouse_filter = 2
+theme_override_constants/separation = 18
+
+[node name="FuelVBox" type="VBoxContainer" parent="BottomLeftPanel"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 3
+
+[node name="FuelTitle" type="Label" parent="BottomLeftPanel/FuelVBox"]
+layout_mode = 2
+theme_override_colors/font_outline_color = Color(0.1, 0.14, 0.2, 0.85)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 14
+text = "Fuel"
+
+[node name="FuelBar" type="ProgressBar" parent="BottomLeftPanel/FuelVBox"]
+custom_minimum_size = Vector2(130, 22)
+layout_mode = 2
+value = 100.0
+show_percentage = false
+
+[node name="SpeedVBox" type="VBoxContainer" parent="BottomLeftPanel"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 3
+
+[node name="SpeedTitle" type="Label" parent="BottomLeftPanel/SpeedVBox"]
+layout_mode = 2
+theme_override_colors/font_outline_color = Color(0.1, 0.14, 0.2, 0.85)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 14
+text = "Speed"
+
+[node name="SpeedDigits" type="Label" parent="BottomLeftPanel/SpeedVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.14, 0.16, 0.2, 1)
+theme_override_colors/font_outline_color = Color(1, 1, 1, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 18
+text = "0 0 0 0"
+
+[node name="AltVBox" type="VBoxContainer" parent="BottomLeftPanel"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 3
+
+[node name="AltTitle" type="Label" parent="BottomLeftPanel/AltVBox"]
+layout_mode = 2
+theme_override_colors/font_outline_color = Color(0.1, 0.14, 0.2, 0.85)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 14
+text = "Altitude"
+
+[node name="AltDigits" type="Label" parent="BottomLeftPanel/AltVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.14, 0.16, 0.2, 1)
+theme_override_colors/font_outline_color = Color(1, 1, 1, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 18
+text = "0 0 0 0"
+
+[node name="WarningLabel" type="Label" parent="."]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -220.0
+offset_top = 18.0
+offset_right = 220.0
+offset_bottom = 52.0
+grow_horizontal = 2
+theme_override_colors/font_color = Color(1, 0.28, 0.24, 1)
+theme_override_font_sizes/font_size = 22
+text = "⚠ STALL!"
+horizontal_alignment = 1
+
+[node name="ToastLabel" type="Label" parent="."]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -260.0
+offset_top = 58.0
+offset_right = 260.0
+offset_bottom = 90.0
+grow_horizontal = 2
+theme_override_colors/font_color = Color(1, 0.96, 0.65, 1)
+theme_override_font_sizes/font_size = 18
+text = ""
+horizontal_alignment = 1
+
+[node name="ControlsLayer" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="VirtualJoystick" type="Control" parent="ControlsLayer"]
+modulate = Color(1, 1, 1, 0.62)
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 24.0
+offset_top = -238.0
+offset_right = 184.0
+offset_bottom = -78.0
+grow_vertical = 0
+script = ExtResource("2_joy")
+
+[node name="ThrottleSlider" type="Control" parent="ControlsLayer"]
+modulate = Color(1, 1, 1, 0.7)
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -82.0
+offset_top = -260.0
+offset_right = -18.0
+offset_bottom = -20.0
+grow_horizontal = 0
+grow_vertical = 0
+script = ExtResource("3_thr")
+
+[node name="RightButtons" type="VBoxContainer" parent="ControlsLayer"]
+modulate = Color(1, 1, 1, 0.85)
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -200.0
+offset_top = -172.0
+offset_right = -94.0
+offset_bottom = -20.0
+grow_horizontal = 0
+grow_vertical = 0
+theme_override_constants/separation = 8
+
+[node name="EngineBtn" type="Button" parent="ControlsLayer/RightButtons"]
+custom_minimum_size = Vector2(104, 44)
+layout_mode = 2
+text = "ENG: OFF"
+
+[node name="BrakeBtn" type="Button" parent="ControlsLayer/RightButtons"]
+custom_minimum_size = Vector2(104, 44)
+layout_mode = 2
+text = "BRAKE"
+
+[node name="AssistBtn" type="Button" parent="ControlsLayer/RightButtons"]
+custom_minimum_size = Vector2(104, 44)
+layout_mode = 2
+text = "ASSIST: ON"
+
+[node name="ServicePanel" type="PanelContainer" parent="."]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -250.0
+offset_top = -74.0
+offset_right = 250.0
+offset_bottom = -16.0
+grow_horizontal = 2
+grow_vertical = 0
+
+[node name="HBox" type="HBoxContainer" parent="ServicePanel"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="ServiceTitle" type="Label" parent="ServicePanel/HBox"]
+layout_mode = 2
+text = "Airport"
+
+[node name="RefuelBtn" type="Button" parent="ServicePanel/HBox"]
+layout_mode = 2
+text = "Refuel"
+
+[node name="RepairBtn" type="Button" parent="ServicePanel/HBox"]
+layout_mode = 2
+text = "Repair"
+
+[node name="MissionsBtn" type="Button" parent="ServicePanel/HBox"]
+layout_mode = 2
+text = "Missions"
+
+[node name="HangarBtn" type="Button" parent="ServicePanel/HBox"]
+layout_mode = 2
+text = "Hangar"
+
+[node name="CrashPanel" type="PanelContainer" parent="."]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -190.0
+offset_top = -90.0
+offset_right = 190.0
+offset_bottom = 90.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="VBox" type="VBoxContainer" parent="CrashPanel"]
+layout_mode = 2
+alignment = 1
+theme_override_constants/separation = 12
+
+[node name="Title" type="Label" parent="CrashPanel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.35, 0.3, 1)
+theme_override_font_sizes/font_size = 24
+text = "PESAWAT RUSAK / CRASH"
+horizontal_alignment = 1
+
+[node name="CrashReasonLabel" type="Label" parent="CrashPanel/VBox"]
+layout_mode = 2
+text = "Alasan"
+horizontal_alignment = 1
+
+[node name="RecoverBtn" type="Button" parent="CrashPanel/VBox"]
+custom_minimum_size = Vector2(220, 46)
+layout_mode = 2
+size_flags_horizontal = 4
+text = "Evakuasi ke Bandara Terdekat"
+
+[node name="Minimap" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -168.0
+offset_top = 14.0
+offset_right = -74.0
+offset_bottom = 108.0
+grow_horizontal = 0
+script = ExtResource("4_map")
+
+[node name="CockpitOverlay" type="Control" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Crosshair" type="Label" parent="CockpitOverlay"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -20.0
+offset_top = -18.0
+offset_right = 20.0
+offset_bottom = 18.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(0.25, 0.95, 0.55, 0.85)
+theme_override_font_sizes/font_size = 22
+text = "⌖"
+horizontal_alignment = 1
+vertical_alignment = 1

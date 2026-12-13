@@ -1,0 +1,14 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/WorldChunk3D.gd" id="1_wc3d"]
+
+[node name="WorldChunk3D" type="Node3D"]
+script = ExtResource("1_wc3d")
+
+[node name="TerrainMesh" type="MeshInstance3D" parent="."]
+
+[node name="WaterMesh" type="MeshInstance3D" parent="."]
+
+[node name="TreesMultiMesh" type="MultiMeshInstance3D" parent="."]
+
+[node name="AnimalsMultiMesh" type="MultiMeshInstance3D" parent="."]

@@ -1,0 +1,78 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/WorldMapScreen.gd" id="1_wmap"]
+
+[node name="WorldMapScreen" type="Control"]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_wmap")
+
+[node name="Dim" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.02, 0.04, 0.08, 0.72)
+
+[node name="Panel" type="PanelContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 48.0
+offset_top = 36.0
+offset_right = -48.0
+offset_bottom = -36.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="HBox" type="HBoxContainer" parent="Panel"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="MapCanvas" type="Control" parent="Panel/HBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 2.2
+
+[node name="SidePanel" type="VBoxContainer" parent="Panel/HBox"]
+custom_minimum_size = Vector2(280, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 12
+
+[node name="Header" type="Label" parent="Panel/HBox/SidePanel"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "WORLD MAP"
+
+[node name="InfoTitle" type="Label" parent="Panel/HBox/SidePanel"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.45, 0.85, 1, 1)
+theme_override_font_sizes/font_size = 19
+text = "Pilih Bandara"
+autowrap_mode = 2
+
+[node name="InfoDetails" type="Label" parent="Panel/HBox/SidePanel"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_font_sizes/font_size = 16
+text = "Ketuk titik bandara di peta."
+autowrap_mode = 2
+
+[node name="SetGpsBtn" type="Button" parent="Panel/HBox/SidePanel"]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+text = "Set GPS Waypoint"
+
+[node name="CloseBtn" type="Button" parent="Panel/HBox/SidePanel"]
+custom_minimum_size = Vector2(0, 46)
+layout_mode = 2
+text = "Tutup Peta"

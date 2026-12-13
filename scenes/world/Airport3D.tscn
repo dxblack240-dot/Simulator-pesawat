@@ -1,0 +1,22 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/AirportController3D.gd" id="1_ap3d"]
+
+[node name="Airport3D" type="Node3D"]
+script = ExtResource("1_ap3d")
+
+[node name="RunwayMesh" type="MeshInstance3D" parent="."]
+
+[node name="HousesRoot" type="Node3D" parent="."]
+
+[node name="PinRoot" type="Node3D" parent="."]
+position = Vector3(0, 22, 0)
+
+[node name="DistanceLabel" type="Label3D" parent="PinRoot"]
+billboard = 1
+no_depth_test = true
+fixed_size = true
+pixel_size = 0.00085
+text = "SKY\n0 m"
+font_size = 20
+outline_size = 5

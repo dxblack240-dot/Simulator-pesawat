@@ -1,0 +1,53 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://scripts/main/Main.gd" id="1_main"]
+[ext_resource type="PackedScene" path="res://scenes/ui/HUD.tscn" id="2_hud"]
+[ext_resource type="PackedScene" path="res://scenes/ui/MainMenu.tscn" id="3_mm"]
+[ext_resource type="PackedScene" path="res://scenes/ui/HangarMenu.tscn" id="4_hgr"]
+[ext_resource type="PackedScene" path="res://scenes/ui/MissionBoard.tscn" id="5_mb"]
+[ext_resource type="PackedScene" path="res://scenes/ui/WorldMapScreen.tscn" id="6_wmap"]
+[ext_resource type="PackedScene" path="res://scenes/ui/PauseMenu.tscn" id="7_pm"]
+[ext_resource type="PackedScene" path="res://scenes/ui/SettingsMenu.tscn" id="8_set"]
+
+[node name="Main" type="Node"]
+script = ExtResource("1_main")
+
+[node name="WorldRoot" type="Node3D" parent="."]
+
+[node name="UILayer" type="CanvasLayer" parent="."]
+layer = 10
+
+[node name="SafeMargin" type="MarginContainer" parent="UILayer"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="HUD" parent="UILayer/SafeMargin" instance=ExtResource("2_hud")]
+visible = false
+layout_mode = 2
+
+[node name="MainMenu" parent="UILayer/SafeMargin" instance=ExtResource("3_mm")]
+layout_mode = 2
+
+[node name="HangarMenu" parent="UILayer/SafeMargin" instance=ExtResource("4_hgr")]
+visible = false
+layout_mode = 2
+
+[node name="MissionBoard" parent="UILayer/SafeMargin" instance=ExtResource("5_mb")]
+visible = false
+layout_mode = 2
+
+[node name="WorldMapScreen" parent="UILayer/SafeMargin" instance=ExtResource("6_wmap")]
+visible = false
+layout_mode = 2
+
+[node name="PauseMenu" parent="UILayer/SafeMargin" instance=ExtResource("7_pm")]
+visible = false
+layout_mode = 2
+
+[node name="SettingsMenu" parent="UILayer/SafeMargin" instance=ExtResource("8_set")]
+visible = false
+layout_mode = 2

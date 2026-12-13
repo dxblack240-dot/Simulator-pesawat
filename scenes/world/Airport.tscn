@@ -1,0 +1,19 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/AirportController.gd" id="1_ap"]
+
+[node name="Airport" type="Node2D"]
+z_index = -5
+script = ExtResource("1_ap")
+
+[node name="NameLabel" type="Label" parent="."]
+offset_left = -160.0
+offset_top = -38.0
+offset_right = 160.0
+offset_bottom = -8.0
+theme_override_colors/font_color = Color(1, 1, 1, 0.92)
+theme_override_colors/font_outline_color = Color(0.06, 0.1, 0.16, 0.9)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 18
+text = "Airport"
+horizontal_alignment = 1

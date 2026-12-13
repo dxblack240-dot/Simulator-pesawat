@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="AircraftData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/AircraftData.gd" id="1_ac"]
+
+[resource]
+script = ExtResource("1_ac")
+id = "private_v9"
+display_name = "Gulfstream G650ER"
+category = "Private Jet"
+description = "Jet bisnis jarak ultra-jauh berkecepatan tinggi dengan respons kemudi presisi."
+price = 26000
+max_speed = 680.0
+min_cruise_speed = 340.0
+takeoff_speed = 165.0
+stall_speed = 115.0
+acceleration = 165.0
+deceleration = 62.0
+brake_power = 230.0
+turn_rate_deg = 72.0
+rudder_ground_turn_deg = 85.0
+climb_rate = 920.0
+max_altitude = 34000.0
+min_runway_length = 1000.0
+fuel_capacity = 280.0
+fuel_consumption_per_sec = 1.65
+engine_efficiency = 1.08
+is_jet = true
+passenger_capacity = 12
+cargo_capacity = 600
+max_hull = 125.0
+primary_color = Color(0.96, 0.96, 0.98, 1)
+accent_color = Color(0.55, 0.16, 0.72, 1)
+sprite_scale = 1.0

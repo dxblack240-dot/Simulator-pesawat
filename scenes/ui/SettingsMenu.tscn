@@ -1,0 +1,154 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/SettingsMenu.gd" id="1_set"]
+
+[node name="SettingsMenu" type="Control"]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_set")
+
+[node name="Dim" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.02, 0.04, 0.08, 0.72)
+
+[node name="Panel" type="PanelContainer" parent="."]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -260.0
+offset_top = -245.0
+offset_right = 260.0
+offset_bottom = 245.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="VBox" type="VBoxContainer" parent="Panel"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Title" type="Label" parent="Panel/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "PENGATURAN & PERFORMA"
+horizontal_alignment = 1
+
+[node name="MasterBox" type="HBoxContainer" parent="Panel/VBox"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="Panel/VBox/MasterBox"]
+custom_minimum_size = Vector2(170, 0)
+layout_mode = 2
+text = "Master Volume"
+
+[node name="MasterSlider" type="HSlider" parent="Panel/VBox/MasterBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+max_value = 1.0
+step = 0.05
+value = 0.85
+
+[node name="MusicBox" type="HBoxContainer" parent="Panel/VBox"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="Panel/VBox/MusicBox"]
+custom_minimum_size = Vector2(170, 0)
+layout_mode = 2
+text = "Music Volume"
+
+[node name="MusicSlider" type="HSlider" parent="Panel/VBox/MusicBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+max_value = 1.0
+step = 0.05
+value = 0.65
+
+[node name="SfxBox" type="HBoxContainer" parent="Panel/VBox"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="Panel/VBox/SfxBox"]
+custom_minimum_size = Vector2(170, 0)
+layout_mode = 2
+text = "SFX & Mesin"
+
+[node name="SfxSlider" type="HSlider" parent="Panel/VBox/SfxBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+max_value = 1.0
+step = 0.05
+value = 0.85
+
+[node name="SensBox" type="HBoxContainer" parent="Panel/VBox"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="Panel/VBox/SensBox"]
+custom_minimum_size = Vector2(170, 0)
+layout_mode = 2
+text = "Sensitivitas Kemudi"
+
+[node name="SensSlider" type="HSlider" parent="Panel/VBox/SensBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+min_value = 0.5
+max_value = 1.8
+step = 0.1
+value = 1.0
+
+[node name="FpsBox" type="HBoxContainer" parent="Panel/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Label" type="Label" parent="Panel/VBox/FpsBox"]
+custom_minimum_size = Vector2(170, 0)
+layout_mode = 2
+text = "Batas FPS"
+
+[node name="Fps30Btn" type="Button" parent="Panel/VBox/FpsBox"]
+custom_minimum_size = Vector2(0, 38)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "30 FPS"
+
+[node name="Fps60Btn" type="Button" parent="Panel/VBox/FpsBox"]
+custom_minimum_size = Vector2(0, 38)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "60 FPS"
+
+[node name="Fps90Btn" type="Button" parent="Panel/VBox/FpsBox"]
+custom_minimum_size = Vector2(0, 38)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "90 FPS"
+
+[node name="LowEndCheck" type="CheckButton" parent="Panel/VBox"]
+layout_mode = 2
+button_pressed = true
+text = "Optimasi Android Low-End (Render 75% & Hemat RAM)"
+
+[node name="ShowFpsCheck" type="CheckButton" parent="Panel/VBox"]
+layout_mode = 2
+button_pressed = true
+text = "Tampilkan Penghitung FPS di Layar"
+
+[node name="AssistCheck" type="CheckButton" parent="Panel/VBox"]
+layout_mode = 2
+button_pressed = true
+text = "Landing Assist Default"
+
+[node name="CloseBtn" type="Button" parent="Panel/VBox"]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+text = "SIMPAN & TUTUP"

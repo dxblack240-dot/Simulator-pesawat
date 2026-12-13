@@ -1,0 +1,11 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/WorldChunk.gd" id="1_chunk"]
+
+[node name="WorldChunk" type="Node2D"]
+z_index = -10
+script = ExtResource("1_chunk")
+
+[node name="TerrainSprite" type="Sprite2D" parent="."]
+centered = false
+texture_filter = 2
