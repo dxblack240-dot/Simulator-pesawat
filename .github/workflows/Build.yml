@@ -1,0 +1,339 @@
+name: Build Android APK
+
+# Build debug APK Godot (Android). Kalau build GAGAL, workflow tetap membuat
+# BUILD_REPORT.md (langkah yang gagal, ringkasan error, hint penyebab, ekor log)
+# dan mengunggahnya sebagai artifact "build-report" + ringkasan di halaman run.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+    paths-ignore:
+      - "**.zip"
+      - "**.md"
+      - "docs/**"
+
+permissions:
+  contents: read
+  actions: read
+
+env:
+  GODOT_VERSION: "4.4.1"
+  PRESET_NAME: "Android"
+  APK_PATH: "build/skybound_android.apk"
+  REPORT_DIR: "/tmp/build-report"
+  ANDROID_SDK_ROOT: "/usr/local/lib/android/sdk"
+
+jobs:
+  build-android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash   # -eo pipefail
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Siapkan folder report
+        run: mkdir -p "$REPORT_DIR/logs"
+
+      # ------------------------------------------------------------------
+      - name: Preflight project
+        run: |
+          set +e
+          log="$REPORT_DIR/logs/01-preflight.log"
+          fail=0
+          {
+            echo "== Preflight $(date -u +%FT%TZ)"
+            for f in project.godot export_presets.cfg icon.svg; do
+              if [ -f "$f" ]; then echo "OK    $f"; else echo "ERROR: file '$f' tidak ada di root repo"; fail=1; fi
+            done
+            if grep -q "^name=\"$PRESET_NAME\"" export_presets.cfg 2>/dev/null; then
+              echo "OK    preset '$PRESET_NAME' ada di export_presets.cfg"
+            else
+              echo "ERROR: preset '$PRESET_NAME' tidak ditemukan di export_presets.cfg"; fail=1
+            fi
+            main="$(sed -n 's|^run/main_scene="res://\(.*\)"|\1|p' project.godot 2>/dev/null)"
+            if [ -n "$main" ] && [ -f "$main" ]; then echo "OK    main scene: $main"
+            else echo "ERROR: main scene '$main' tidak ditemukan"; fail=1; fi
+
+            echo
+            echo "== Cek referensi res:// yang filenya tidak ada (peringatan saja)"
+            grep -rhoE --include='*.tscn' --include='*.tres' --include='*.gd' \
+                 --include='project.godot' --include='export_presets.cfg' \
+                 'res://[A-Za-z0-9_./-]+\.[A-Za-z0-9]+' . 2>/dev/null | sort -u |
+            while read -r ref; do
+              p="${ref#res://}"
+              [ -e "$p" ] || echo "WARN  referensi hilang: $ref"
+            done
+            echo "== selesai"
+            [ "$fail" -eq 0 ]
+          } 2>&1 | tee "$log"
+          [ "${PIPESTATUS[0]}" -eq 0 ] || { echo "::error::Preflight gagal, lihat log di atas."; exit 1; }
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      # ------------------------------------------------------------------
+      - name: Cache Godot dan export templates
+        id: cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/godot-bin
+            ~/.local/share/godot/export_templates
+          key: godot-${{ env.GODOT_VERSION }}-android-v1
+
+      - name: Download Godot dan export templates
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          {
+            base="https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable"
+            tmp="$RUNNER_TEMP/godot-dl"; mkdir -p "$tmp" "$HOME/godot-bin"
+            curl -fL --retry 3 --retry-delay 5 -o "$tmp/godot.zip" \
+              "$base/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
+            unzip -q "$tmp/godot.zip" -d "$tmp"
+            mv "$tmp/Godot_v${GODOT_VERSION}-stable_linux.x86_64" "$HOME/godot-bin/godot"
+            chmod +x "$HOME/godot-bin/godot"
+
+            curl -fL --retry 3 --retry-delay 5 -o "$tmp/templates.tpz" \
+              "$base/Godot_v${GODOT_VERSION}-stable_export_templates.tpz"
+            unzip -q "$tmp/templates.tpz" -d "$tmp/tpl"
+            dest="$HOME/.local/share/godot/export_templates/${GODOT_VERSION}.stable"
+            mkdir -p "$dest"
+            mv "$tmp"/tpl/templates/* "$dest/"
+          } 2>&1 | tee "$REPORT_DIR/logs/02-download-godot.log"
+
+      # ------------------------------------------------------------------
+      - name: Setup Android SDK, keystore, dan editor settings
+        run: |
+          {
+            sdkm="$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager"
+            [ -x "$sdkm" ] || sdkm="$(command -v sdkmanager || true)"
+            echo "sdkmanager: ${sdkm:-TIDAK ADA}"
+            if [ -n "$sdkm" ]; then
+              yes | "$sdkm" --sdk_root="$ANDROID_SDK_ROOT" --licenses >/dev/null || true
+              "$sdkm" --sdk_root="$ANDROID_SDK_ROOT" \
+                "platform-tools" "cmdline-tools;latest" \
+                "build-tools;34.0.0" "platforms;android-34"
+            fi
+
+            mkdir -p "$HOME/.android"
+            rm -f "$HOME/.android/debug.keystore"
+            keytool -keyalg RSA -genkeypair -alias androiddebugkey \
+              -keypass android -keystore "$HOME/.android/debug.keystore" \
+              -storepass android -dname "CN=Android Debug,O=Android,C=US" \
+              -validity 9999 -deststoretype pkcs12
+
+            mkdir -p "$HOME/.config/godot"
+            cat > "$HOME/.config/godot/editor_settings-4.4.tres" <<EOF
+          [gd_resource type="EditorSettings" format=3]
+
+          [resource]
+          export/android/android_sdk_path = "$ANDROID_SDK_ROOT"
+          export/android/java_sdk_path = "$JAVA_HOME"
+          export/android/debug_keystore = "$HOME/.android/debug.keystore"
+          export/android/debug_keystore_user = "androiddebugkey"
+          export/android/debug_keystore_pass = "android"
+          export/android/shutdown_adb_on_exit = true
+          EOF
+            echo "--- editor_settings-4.4.tres"
+            cat "$HOME/.config/godot/editor_settings-4.4.tres"
+          } 2>&1 | tee "$REPORT_DIR/logs/03-android-setup.log"
+
+      # ------------------------------------------------------------------
+      - name: Import resource project
+        run: |
+          set +e
+          timeout 600 "$HOME/godot-bin/godot" --headless --path . --import 2>&1 \
+            | tee "$REPORT_DIR/logs/04-import.log"
+          code="${PIPESTATUS[0]}"
+          echo "godot --import exit code: $code" | tee -a "$REPORT_DIR/logs/04-import.log"
+          # Godot kadang exit non-zero saat import padahal hasilnya baik;
+          # error sebenarnya dideteksi di langkah "Verifikasi hasil build".
+          [ "$code" -ne 124 ] || { echo "::error::Import timeout"; exit 1; }
+          exit 0
+
+      - name: Export APK
+        run: |
+          mkdir -p "$(dirname "$APK_PATH")"
+          set +e
+          timeout 1200 "$HOME/godot-bin/godot" --headless --path . \
+            --export-debug "$PRESET_NAME" "$APK_PATH" 2>&1 \
+            | tee "$REPORT_DIR/logs/05-export.log"
+          code="${PIPESTATUS[0]}"
+          echo "godot --export-debug exit code: $code" | tee -a "$REPORT_DIR/logs/05-export.log"
+          [ "$code" -eq 0 ] || { echo "::error::Export gagal (exit code $code)"; exit 1; }
+
+      - name: Verifikasi hasil build
+        run: |
+          set +e
+          log="$REPORT_DIR/logs/06-verify.log"
+          fail=0
+          {
+            if [ -s "$APK_PATH" ]; then
+              echo "OK    APK ada: $APK_PATH ($(du -h "$APK_PATH" | cut -f1))"
+              if unzip -tq "$APK_PATH" >/dev/null 2>&1; then echo "OK    APK valid (zip test lulus)"
+              else echo "ERROR: APK korup (unzip -t gagal)"; fail=1; fi
+              unzip -l "$APK_PATH" 2>/dev/null | grep -q AndroidManifest.xml \
+                && echo "OK    AndroidManifest.xml ada" \
+                || { echo "ERROR: AndroidManifest.xml tidak ada di APK"; fail=1; }
+            else
+              echo "ERROR: APK tidak dihasilkan: $APK_PATH"; fail=1
+            fi
+
+            # Godot sering exit 0 walau ada error fatal; cek isi log.
+            pat='SCRIPT ERROR: Parse Error|Failed to load script|Project export for preset .* failed|due to configuration errors|Failed to export project|Invalid project path'
+            if grep -nE "$pat" "$REPORT_DIR"/logs/04-import.log "$REPORT_DIR"/logs/05-export.log; then
+              echo "ERROR: ditemukan error fatal di log Godot (lihat baris di atas)"; fail=1
+            else
+              echo "OK    tidak ada error fatal di log Godot"
+            fi
+            [ "$fail" -eq 0 ]
+          } 2>&1 | tee "$log"
+          [ "${PIPESTATUS[0]}" -eq 0 ] || { echo "::error::Verifikasi gagal, lihat log di atas."; exit 1; }
+
+      - name: Upload APK
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: skybound-android-apk
+          path: ${{ env.APK_PATH }}
+          if-no-files-found: error
+
+      # ------------------------------------------------------------------
+      # BUILD REPORT: berjalan SELALU (sukses maupun gagal)
+      # ------------------------------------------------------------------
+      - name: Buat BUILD_REPORT.md
+        if: always()
+        env:
+          JOB_STATUS: ${{ job.status }}
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set +e
+          cd "$GITHUB_WORKSPACE"
+          R="$REPORT_DIR/BUILD_REPORT.md"
+          L="$REPORT_DIR/logs"
+          fence() { echo '```'; cat; echo '```'; }
+
+          case "$JOB_STATUS" in
+            success) icon="✅ BERHASIL" ;;
+            cancelled) icon="⚠️ DIBATALKAN" ;;
+            *) icon="❌ GAGAL" ;;
+          esac
+
+          {
+            echo "# Build Report — $icon"
+            echo
+            echo "| | |"
+            echo "|---|---|"
+            echo "| Status | **$JOB_STATUS** |"
+            echo "| Repo | $GITHUB_REPOSITORY |"
+            echo "| Branch / commit | \`$GITHUB_REF_NAME\` / \`${GITHUB_SHA:0:8}\` |"
+            echo "| Run | $RUN_URL |"
+            echo "| Waktu (UTC) | $(date -u +%FT%TZ) |"
+            echo "| Godot | $GODOT_VERSION |"
+            echo "| Preset | $PRESET_NAME |"
+            echo
+
+            echo "## Langkah yang gagal"
+            steps="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/attempts/$GITHUB_RUN_ATTEMPT/jobs" \
+              --jq '.jobs[].steps[] | select(.conclusion=="failure") | "- Langkah #\(.number): **\(.name)**"' 2>/dev/null | grep '^- Langkah')"
+            if [ -n "$steps" ]; then echo "$steps"; else echo "_(tidak ada langkah gagal / info API tidak tersedia)_"; fi
+            echo
+          } > "$R"
+
+          if [ "$JOB_STATUS" != "success" ]; then
+            {
+              echo "## Ringkasan error"
+              pat='ERROR|SCRIPT ERROR|Parse Error|Failed|Cannot|Could not|Invalid|not found|No such file|Exception|FATAL|Missing|timed out|Timeout'
+              any=0
+              for f in "$L"/*.log; do
+                [ -f "$f" ] || continue
+                hits="$(grep -nE "$pat" "$f" | grep -v 'WARN  referensi' | head -40)"
+                if [ -n "$hits" ]; then
+                  any=1
+                  echo "### $(basename "$f")"
+                  echo "$hits" | fence
+                fi
+              done
+              [ "$any" -eq 1 ] || echo "_Tidak ada baris error yang cocok pola; lihat ekor log di bawah._"
+              echo
+
+              echo "## Kemungkinan penyebab dan saran"
+              allogs="$(cat "$L"/*.log 2>/dev/null)"
+              hint() { echo "$allogs" | grep -qE "$1" && echo "- $2"; }
+              hint 'SCRIPT ERROR|Parse Error|Failed to load script' \
+                "Ada error GDScript. Buka baris \`res://...gd:NN\` pada ringkasan di atas dan perbaiki sintaks/tipe."
+              hint 'referensi hilang' \
+                "Ada referensi \`res://\` ke file yang tidak ada (lihat 01-preflight.log). Cek nama file/huruf besar-kecil (Linux case-sensitive)."
+              hint 'Could not sign|apksigner|jarsigner|Unable to sign|[Kk]eystore.*(not|invalid|fail|tampered)' \
+                "Masalah penandatanganan APK. Cek langkah 'Setup Android SDK, keystore' dan path debug keystore."
+              hint 'Android SDK.*(not|invalid|missing)|Could not find.*(build-tools|platform-tools|cmdline)|sdkmanager: TIDAK ADA' \
+                "Masalah Android SDK. Cek 03-android-setup.log dan versi build-tools/platform."
+              hint 'xport template|No export template' \
+                "Export templates bermasalah. Hapus cache (Actions > Caches) lalu jalankan ulang, atau cek versi GODOT_VERSION."
+              hint 'configuration errors|Cannot export project' \
+                "Konfigurasi preset ekspor tidak valid. Cek export_presets.cfg dan editor_settings (path SDK/JDK/keystore)."
+              hint 'ERROR: file|ERROR: preset|ERROR: main scene' \
+                "File project wajib tidak lengkap di root repo. Pastikan ZIP terekstrak ke root (project.godot harus di root)."
+              hint 'exit code: 124|Import timeout|timed out' \
+                "Proses melebihi batas waktu (timeout)."
+              hint 'No space left' \
+                "Disk runner penuh."
+              hint 'AndroidManifest|APK korup|APK tidak dihasilkan' \
+                "APK tidak terbentuk dengan benar. Lihat 05-export.log untuk error sebelum baris export selesai."
+              echo
+            } >> "$R"
+          fi
+
+          {
+            echo "## Log preflight dan verifikasi"
+            for n in 01-preflight 06-verify; do
+              [ -f "$L/$n.log" ] && { echo "### $n.log"; head -n 60 "$L/$n.log" | fence; }
+            done
+            echo
+            echo "## Ekor log tiap langkah (60 baris terakhir)"
+            for f in "$L"/*.log; do
+              [ -f "$f" ] || continue
+              echo "<details><summary>$(basename "$f")</summary>"
+              echo
+              tail -n 60 "$f" | fence
+              echo
+              echo "</details>"
+              echo
+            done
+            echo "## Lingkungan"
+            {
+              echo "runner: $(uname -srm)"
+              echo "java: $(java -version 2>&1 | head -n 1)"
+              echo "disk: $(df -h / | tail -n 1)"
+              echo "ANDROID_SDK_ROOT=$ANDROID_SDK_ROOT"
+              echo "build-tools: $(ls "$ANDROID_SDK_ROOT/build-tools" 2>/dev/null | tr '\n' ' ')"
+              echo "platforms:   $(ls "$ANDROID_SDK_ROOT/platforms" 2>/dev/null | tr '\n' ' ')"
+              echo "templates:   $(ls "$HOME/.local/share/godot/export_templates" 2>/dev/null | tr '\n' ' ')"
+              echo "godot:       $("$HOME/godot-bin/godot" --version 2>/dev/null | head -n 1)"
+            } | fence
+            echo
+            echo "### export_presets.cfg (opsi Android, tanpa rahasia)"
+            sed -n '1,/^\[preset.0.options\]/p' export_presets.cfg 2>/dev/null | head -n 40 | fence
+          } >> "$R"
+
+          # Tampilkan juga di halaman ringkasan run (batas GitHub ~1 MB)
+          head -c 900000 "$R" >> "$GITHUB_STEP_SUMMARY"
+          echo "Report ditulis ke $R"
+
+      - name: Upload build report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-report
+          path: ${{ env.REPORT_DIR }}
+          retention-days: 30
+          if-no-files-found: warn
+          
