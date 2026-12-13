@@ -1,0 +1,23 @@
+{
+  "pack_name": "SKYBOUND Low-Poly Airport & Aircraft Starter Pack",
+  "version": "1.0.0",
+  "source_kind": "original_procedural_geometry",
+  "license": "CC0-1.0",
+  "license_note": "Original primitive-based geometry authored for this project; may be used, modified, and redistributed without attribution.",
+  "runtime_format": "Godot 4.x GDScript-generated MeshInstance3D primitives",
+  "assets": [
+    {"id":"cessna_light_aircraft","category":"aircraft","status":"procedural_starter"},
+    {"id":"biplane","category":"aircraft","status":"procedural_starter"},
+    {"id":"twin_engine_jet","category":"aircraft","status":"procedural_starter"},
+    {"id":"fighter_jet","category":"aircraft","status":"procedural_starter"},
+    {"id":"rescue_helicopter","category":"aircraft","status":"procedural_starter"},
+    {"id":"hangar","category":"airport_building","status":"procedural_starter"},
+    {"id":"regional_terminal","category":"airport_building","status":"procedural_starter"},
+    {"id":"control_tower","category":"airport_building","status":"procedural_starter"},
+    {"id":"desert_tent","category":"environment","status":"procedural_starter"},
+    {"id":"runway_taxiway_apron","category":"airport_infrastructure","status":"procedural_starter"},
+    {"id":"fuel_truck_container_windsock","category":"airport_props","status":"procedural_starter"}
+  ],
+  "technical_checks_passed": false,
+  "technical_checks_note": "Godot headless import/render validation has not been run in this environment. Review scale, pivots, collisions, and Android frame time before production use."
+}

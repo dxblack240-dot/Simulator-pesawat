@@ -4,6 +4,8 @@ extends Node
 
 var _world_manager: WorldManager3D
 var _aircraft: AircraftController3D
+var _player: PlayerCharacter3D
+var _is_on_foot: bool = false
 var _current_service_airport: AirportData = null
 
 @onready var world_root: Node3D = $WorldRoot
@@ -18,6 +20,7 @@ var _current_service_airport: AirportData = null
 
 const WORLD_MANAGER_SCENE := preload("res://scenes/world/WorldManager3D.tscn")
 const AIRCRAFT_SCENE := preload("res://scenes/aircraft/Aircraft3D.tscn")
+const PLAYER_SCENE := preload("res://scenes/player/PlayerCharacter3D.tscn")
 
 
 func _ready() -> void:
@@ -32,7 +35,10 @@ func _ready() -> void:
 
 func _process(_delta: float) -> void:
 	if GameManager.current_state == GameManager.GameState.FLIGHT and _aircraft != null:
-		MissionManager.update_exploration_progress(_aircraft.get_global_position_2d())
+		if Input.is_action_just_pressed("interact_aircraft"):
+			_toggle_enter_exit_aircraft()
+		var tracked_pos: Vector2 = WorldGenerator.to_2d_pos(_player.global_position) if _is_on_foot else _aircraft.get_global_position_2d()
+		MissionManager.update_exploration_progress(tracked_pos)
 		if Input.is_action_just_pressed("toggle_map"):
 			_open_world_map()
 		if Input.is_action_just_pressed("pause"):
@@ -47,7 +53,12 @@ func _setup_world_and_aircraft() -> void:
 	world_root.add_child(_aircraft)
 	_aircraft.set_world_manager(_world_manager)
 	_world_manager.set_target_aircraft(_aircraft)
+	_player = PLAYER_SCENE.instantiate() as PlayerCharacter3D
+	world_root.add_child(_player)
+	_player.set_world_manager(_world_manager)
 	hud.bind_aircraft(_aircraft)
+	hud.interact_requested.connect(_toggle_enter_exit_aircraft)
+	hud.on_foot_move_changed.connect(_player.set_move_input)
 
 	_world_manager.entered_service_zone.connect(_on_entered_service_zone)
 	_world_manager.exited_service_zone.connect(_on_exited_service_zone)
@@ -113,6 +124,11 @@ func _connect_ui_signals() -> void:
 
 
 func _show_main_menu() -> void:
+	_is_on_foot = false
+	if _player != null:
+		_player.set_active(false)
+	if _aircraft != null:
+		_aircraft.set_pilot_controlled(false)
 	main_menu.visible = true
 	hud.visible = false
 	pause_menu.visible = false
@@ -133,7 +149,7 @@ func _start_flight() -> void:
 func _open_world_map() -> void:
 	if not main_menu.visible:
 		GameManager.set_state(GameManager.GameState.PAUSED)
-	world_map.open_map(_aircraft.get_global_position_2d(), _aircraft.heading_deg)
+	world_map.open_map(WorldGenerator.to_2d_pos(_player.global_position) if _is_on_foot else _aircraft.get_global_position_2d(), _aircraft.heading_deg)
 
 
 func _open_pause_menu() -> void:
@@ -141,7 +157,54 @@ func _open_pause_menu() -> void:
 	pause_menu.visible = true
 
 
+func _toggle_enter_exit_aircraft() -> void:
+	if not _is_on_foot:
+		_enter_aircraft()
+	else:
+		_exit_aircraft()
+
+func _enter_aircraft() -> void:
+	if _aircraft == null or _player == null:
+		return
+	if _aircraft.altitude > 0.5 or _aircraft.speed > 1.0 or _aircraft.engine_on:
+		hud.show_toast("Matikan mesin dan hentikan pesawat sebelum masuk.")
+		return
+	var distance := _player.global_position.distance_to(_aircraft.global_position)
+	if distance > 6.0:
+		hud.show_toast("Dekati pesawat untuk masuk.")
+		return
+	_is_on_foot = false
+	_player.set_active(false)
+	_aircraft.set_pilot_controlled(true)
+	_aircraft.chase_camera.make_current()
+	_world_manager.set_target_aircraft(_aircraft)
+	hud.set_on_foot_mode(false)
+	hud.show_toast("Kembali ke kokpit.")
+
+func _exit_aircraft() -> void:
+	if _aircraft == null or _player == null:
+		return
+	if _aircraft.altitude > 0.5 or _aircraft.speed > 1.0 or _aircraft.engine_on:
+		hud.show_toast("Matikan mesin dan hentikan pesawat sebelum keluar.")
+		return
+	var exit_offset := _aircraft.global_basis.x * 3.6
+	_player.global_position = _aircraft.global_position + exit_offset + Vector3.UP * 0.2
+	_player.global_position.y = _world_manager.get_ground_height_at_3d(_player.global_position) + 0.95
+	_player.global_rotation.y = _aircraft.global_rotation.y
+	_is_on_foot = true
+	_aircraft.set_pilot_controlled(false)
+	_player.set_active(true)
+	_world_manager.set_target_aircraft(_player)
+	hud.set_on_foot_mode(true)
+	hud.show_toast("Berjalan di area bandara. Dekati pesawat untuk masuk.")
+
 func _spawn_at_airport(airport_id: String) -> void:
+	_is_on_foot = false
+	if _player != null:
+		_player.set_active(false)
+	if _aircraft != null:
+		_aircraft.set_pilot_controlled(true)
+		hud.set_on_foot_mode(false)
 	var ap_ctrl := _world_manager.get_airport_controller(airport_id)
 	if ap_ctrl == null:
 		ap_ctrl = _world_manager.get_airport_controller("cgk_soetta")

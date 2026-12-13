@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://assets/3d/airport_lowpoly_pack/AssetPackBuilder.gd" id="1_builder"]
+
+[node name="AirportAssetShowcase" type="Node3D"]
+script = ExtResource("1_builder")

@@ -15,3 +15,11 @@ Proyek ini dibangun secara bertahap dan terstruktur dari riset hingga pengemasan
 ## Keputusan Teknis Utama
 - **Self-Contained Procedural Assets:** Tekstur pesawat/partikel dan audio mesin/angin/SFX dibuat secara prosedural dengan caching agar proyek 100% portabel, ringan di RAM Android (3 GB+), dan bebas risiko aset hilang.
 - **Chunk Streaming + Bounded Cache:** Menggabungkan *chunk pooling* (`3x3` aktif) dan batas cache 25 tekstur untuk menjaga stabilitas 30–60 FPS di perangkat Android entry-level hingga menengah.
+
+## Update Tambahan — Character On-Foot & Aircraft Interaction
+
+- `PlayerCharacter3D.tscn` + `PlayerCharacter3D.gd`: karakter third-person berbasis `CharacterBody3D`, collision capsule, kamera follow, terrain-height following, keyboard WASD, dan input D-pad Android.
+- `Main.gd`: state enter/exit, validasi pesawat berhenti/grounded/engine OFF saat masuk maupun keluar, spawn karakter di samping pesawat, dan perpindahan target world streaming.
+- `AircraftController3D.gd`: `pilot_controlled` gate untuk menghentikan input dan simulasi pesawat saat karakter berjalan.
+- `HUD.gd` + `HUD.tscn`: tombol keluar/masuk pesawat, D-pad sentuh, dan pergantian otomatis antara flight controls dan on-foot controls.
+- Verifikasi paket: semua referensi `res://` yang terdeteksi tersedia dan ZIP lulus `unzip -t`. Pengujian parser/runtime Godot serta perangkat Android belum dijalankan karena executable Godot tidak tersedia di lingkungan build.

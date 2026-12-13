@@ -38,6 +38,7 @@ var hull: float = 100.0
 var max_hull: float = 100.0
 var heading_deg: float = 0.0
 var landing_assist: bool = true
+var pilot_controlled: bool = true
 
 var _touch_steer: float = 0.0
 var _touch_throttle_active: bool = false
@@ -85,6 +86,8 @@ func _ready() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if not pilot_controlled:
+		return
 	if GameManager.current_state != GameManager.GameState.FLIGHT:
 		return
 
@@ -135,6 +138,14 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func set_world_manager(wm: WorldManager3D) -> void:
 	_world_manager = wm
+
+
+func set_pilot_controlled(active: bool) -> void:
+	pilot_controlled = active
+	if not active:
+		_touch_steer = 0.0
+		_touch_throttle_active = false
+		_brake_touch = false
 
 
 func get_global_position_2d() -> Vector2:
@@ -313,6 +324,8 @@ func add_trauma(amount: float) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if not pilot_controlled:
+		return
 	if GameManager.current_state != GameManager.GameState.FLIGHT:
 		return
 	if flight_state == FlightState.CRASHED:

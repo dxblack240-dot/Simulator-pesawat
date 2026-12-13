@@ -8,6 +8,8 @@ signal open_pause_requested()
 signal open_hangar_requested()
 signal open_missions_requested()
 signal recover_requested()
+signal interact_requested()
+signal on_foot_move_changed(value: Vector2)
 
 var _aircraft: AircraftController3D = null
 var _service_airport: AirportData = null
@@ -53,15 +55,25 @@ var _fps_accum: float = 0.0
 @onready var crash_panel: PanelContainer = $CrashPanel
 @onready var crash_reason_label: Label = $CrashPanel/VBox/CrashReasonLabel
 @onready var recover_btn: Button = $CrashPanel/VBox/RecoverBtn
+@onready var walk_controls: Control = $ControlsLayer/OnFootControls
+@onready var interact_btn: Button = $ControlsLayer/InteractBtn
+var _walk_buttons: Dictionary = {"forward": false, "back": false, "left": false, "right": false}
 
 
 func _ready() -> void:
 	warning_label.visible = false
+	walk_controls.visible = false
+	interact_btn.visible = false
 	toast_label.visible = false
 	service_panel.visible = false
 	crash_panel.visible = false
 
 	joystick.steering_changed.connect(_on_joystick_steer)
+	interact_btn.pressed.connect(func() -> void: interact_requested.emit())
+	_bind_walk_button($ControlsLayer/OnFootControls/ForwardBtn, "forward")
+	_bind_walk_button($ControlsLayer/OnFootControls/BackBtn, "back")
+	_bind_walk_button($ControlsLayer/OnFootControls/LeftBtn, "left")
+	_bind_walk_button($ControlsLayer/OnFootControls/RightBtn, "right")
 	throttle_slider.throttle_changed.connect(_on_throttle_changed)
 
 	engine_btn.pressed.connect(func() -> void:
@@ -199,6 +211,40 @@ func show_toast(msg: String, duration: float = 2.6) -> void:
 	)
 
 
+
+func set_on_foot_mode(active: bool) -> void:
+	joystick.visible = not active
+	throttle_slider.visible = not active
+	$ControlsLayer/RightButtons.visible = not active
+	walk_controls.visible = active
+	interact_btn.visible = true
+	interact_btn.text = "MASUK PESAWAT" if active else "KELUAR PESAWAT"
+	if active:
+		interact_btn.text = "MASUK PESAWAT"
+	else:
+		for key: String in _walk_buttons.keys():
+			_walk_buttons[key] = false
+		on_foot_move_changed.emit(Vector2.ZERO)
+
+func _bind_walk_button(button: Button, direction: String) -> void:
+	button.button_down.connect(func() -> void:
+		_walk_buttons[direction] = true
+		_emit_walk_vector()
+	)
+	button.button_up.connect(func() -> void:
+		_walk_buttons[direction] = false
+		_emit_walk_vector()
+	)
+
+func _emit_walk_vector() -> void:
+	var v := Vector2.ZERO
+	v.x = (1.0 if _walk_buttons["right"] else 0.0) - (1.0 if _walk_buttons["left"] else 0.0)
+	v.y = (1.0 if _walk_buttons["back"] else 0.0) - (1.0 if _walk_buttons["forward"] else 0.0)
+	on_foot_move_changed.emit(v.normalized() if v.length() > 1.0 else v)
+
+func set_interact_label(value: String) -> void:
+	interact_btn.text = value
+
 func _on_joystick_steer(val: float) -> void:
 	if _aircraft != null:
 		_aircraft.set_touch_steering(val)
@@ -239,6 +285,8 @@ func _on_telemetry(spd: float, alt: float, fuel: float, max_fuel: float, _hull: 
 		warning_label.visible = true
 	else:
 		warning_label.visible = false
+	walk_controls.visible = false
+	interact_btn.visible = false
 
 	if _aircraft != null:
 		var p2d := _aircraft.get_global_position_2d()
