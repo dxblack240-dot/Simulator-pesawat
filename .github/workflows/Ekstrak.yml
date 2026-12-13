@@ -1,0 +1,65 @@
+name: Extract Project ZIP
+
+on:
+  workflow_dispatch:
+    inputs:
+      archive:
+        description: "ZIP archive path in the repository"
+        required: true
+        default: "SkyboundFlightSim_v4.zip"
+
+permissions:
+  contents: write
+
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Validate and extract ZIP
+        shell: bash
+        env:
+          ARCHIVE: ${{ inputs.archive }}
+        run: |
+          set -euo pipefail
+          test -f "$ARCHIVE" || { echo "::error::ZIP file not found: $ARCHIVE"; exit 1; }
+          python3 - <<'PY'
+          import os, zipfile
+          archive = os.environ["ARCHIVE"]
+          destination = os.path.abspath(".")
+          with zipfile.ZipFile(archive) as z:
+              names = [n for n in z.namelist() if n and not n.endswith("/")]
+              roots = {n.split("/", 1)[0] for n in names}
+              strip_root = len(roots) == 1 and all("/" in n for n in names)
+              for item in z.infolist():
+                  name = item.filename
+                  if strip_root and "/" in name:
+                      name = name.split("/", 1)[1]
+                  if not name:
+                      continue
+                  target = os.path.abspath(os.path.join(destination, name))
+                  if os.path.commonpath([destination, target]) != destination:
+                      raise SystemExit(f"Unsafe ZIP entry: {item.filename}")
+                  if item.is_dir():
+                      os.makedirs(target, exist_ok=True)
+                  else:
+                      os.makedirs(os.path.dirname(target), exist_ok=True)
+                      with z.open(item) as source, open(target, "wb") as output:
+                          output.write(source.read())
+          print(f"Extracted {archive}; project files are placed at repository root.")
+          PY
+
+      - name: Commit extracted project
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No extracted-file changes to commit."
+          else
+            git commit -m "Extract project archive"
+            git push
+          fi
+          
